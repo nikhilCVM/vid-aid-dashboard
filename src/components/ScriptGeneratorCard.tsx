@@ -10,21 +10,27 @@ export const ScriptGeneratorCard = () => {
   const [topic, setTopic] = useState('');
   const [generatedScript, setGeneratedScript] = useState('');
 
-  const handleGenerate = () => {
-    if (topic.trim()) {
-      setGeneratedScript(`Welcome to our video about ${topic}! In today's content, we'll explore the fascinating world of ${topic} and discover why it's becoming increasingly important in our daily lives.
+ const [loading, setLoading] = useState(false);
+const [error, setError] = useState('');
 
-Let's start by understanding the basics of ${topic}. This topic has gained significant attention recently because of its impact on various industries and communities.
+const handleGenerate = async () => {
+  if (!topic.trim()) return;
+  setLoading(true);
+  setError('');
+  try {
+    const response = await fetch("/.netlify/functions/generateScript", {
+      method: "POST",
+      body: JSON.stringify({ topic }),
+    });
+    const data = await response.json();
+    setGeneratedScript(data.script);
+  } catch (err) {
+    setError('Failed to generate script. Please try again.');
+  } finally {
+    setLoading(false);
+  }
+};
 
-Throughout this video, we'll cover:
-- Key concepts and fundamentals
-- Real-world applications and examples
-- Tips and best practices
-- Future trends and predictions
-
-Don't forget to like this video if you found it helpful, subscribe for more content like this, and hit the notification bell to stay updated with our latest uploads!`);
-    }
-  };
 
   return (
     <DashboardCard
@@ -59,8 +65,8 @@ Don't forget to like this video if you found it helpful, subscribe for more cont
           className="w-full gradient-primary text-primary-foreground hover:opacity-90"
           disabled={!topic.trim()}
         >
-          <Sparkles className="h-4 w-4 mr-2" />
-          Generate Script
+          {loading ? 'Generating...' : <><Sparkles className="h-4 w-4 mr-2" /> Generate Script</>}
+          
         </Button>
       </div>
     </DashboardCard>

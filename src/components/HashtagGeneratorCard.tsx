@@ -1,34 +1,54 @@
 import { useState } from 'react';
-import { Hash, Sparkles, X } from 'lucide-react';
+import { Hash, Sparkles, X , Copy} from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { DashboardCard } from './DashboardCard';
 
+
+
 export const HashtagGeneratorCard = () => {
   const [keyword, setKeyword] = useState('');
   const [hashtags, setHashtags] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
 
-  const generateHashtags = () => {
-    if (keyword.trim()) {
-      const baseKeyword = keyword.toLowerCase().replace(/\s+/g, '');
-      const generated = [
-        `#${baseKeyword}`,
-        `#${baseKeyword}content`,
-        `#${baseKeyword}tips`,
-        `#viral${baseKeyword}`,
-        '#contentcreator',
-        '#youtube',
-        '#trending',
-        '#viral'
-      ];
-      setHashtags(generated);
-    }
-  };
+const generateHashtags = async () => {
+  if (!keyword.trim()) return;
+
+  try {
+    setHashtags([]);
+    setLoading(true);
+
+    const response = await fetch(`/.netlify/functions/generateHashtags`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic: keyword })
+    });
+
+    if (!response.ok) throw new Error('Failed to generate hashtags');
+
+    const data = await response.json();
+
+    // Use the clean array directly
+    setHashtags(data.hashtags || []);
+  } catch (err) {
+    console.error(err);
+    alert('Error generating hashtags');
+  } finally {
+    setLoading(false);
+  }
+};
+
+
 
   const removeHashtag = (tagToRemove: string) => {
     setHashtags(hashtags.filter(tag => tag !== tagToRemove));
+  };
+  const copyHashtags = () => {
+    if (hashtags.length === 0) return;
+    navigator.clipboard.writeText(hashtags.join(' '));
+    alert('Hashtags copied to clipboard!');
   };
 
   return (
@@ -51,6 +71,15 @@ export const HashtagGeneratorCard = () => {
         {hashtags.length > 0 && (
           <div className="space-y-2">
             <Label className="text-sm font-medium">Generated hashtags</Label>
+             <Button
+                size="sm"
+                variant="outline"
+                onClick={copyHashtags}
+                className="flex items-center gap-1"
+              >
+                <Copy className="h-4 w-4" />
+                Copy All
+              </Button>
             <div className="flex flex-wrap gap-2">
               {hashtags.map((hashtag, index) => (
                 <Badge
@@ -76,8 +105,9 @@ export const HashtagGeneratorCard = () => {
           className="w-full gradient-primary text-primary-foreground hover:opacity-90"
           disabled={!keyword.trim()}
         >
-          <Hash className="h-4 w-4 mr-2" />
-          Generate Hashtags
+          {loading ? 'Generating...' : <><Hash className="h-4 w-4 mr-2" /> Generate Hashtags</>}
+          
+          
         </Button>
       </div>
     </DashboardCard>

@@ -11,14 +11,20 @@ const quickActions = [
   },
   { 
     icon: Image, 
-    label: 'Thumbnail Generator', 
-    description: 'Create eye-catching thumbnails',
+    label: 'Title Generator', 
+    description: 'Create eye-catching titles',
     gradient: 'from-green-500/20 to-blue-500/20'
   },
   { 
     icon: Hash, 
     label: 'Hashtag Generator', 
     description: 'Boost discoverability',
+    gradient: 'from-purple-500/20 to-pink-500/20'
+  },
+  { 
+    icon: Hash, 
+    label: 'Description Generator', 
+    description: 'Create SEO friendly Description',
     gradient: 'from-purple-500/20 to-pink-500/20'
   },
 ];

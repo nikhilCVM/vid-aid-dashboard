@@ -9,13 +9,14 @@ import { ThumbnailEditingCard } from '@/components/ThumbnailEditingCard';
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-background">
-      <Sidebar />
+    <div className="">
+     {/*<Sidebar />*/}
       
-      <div className="md:ml-64 transition-all duration-300">
-        <Header />
+      <div className="">
+        {/*<Header />*/}
         
-        <main className="p-6">
+        
+        <main className="p-2">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Left Panel */}
             <div className="lg:col-span-4 space-y-6">

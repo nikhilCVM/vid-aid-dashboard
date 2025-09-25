@@ -1,65 +1,104 @@
 import { useState } from 'react';
-import { Image, Type, Palette } from 'lucide-react';
+import { Image, Sparkles } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { DashboardCard } from './DashboardCard';
+import { Textarea } from '@/components/ui/textarea';
 
 export const ThumbnailEditingCard = () => {
-  const [text, setText] = useState('');
-  const [appliedText, setAppliedText] = useState('');
+  const [keyword, setKeyword] = useState('');
+  const [showPreview, setShowPreview] = useState(false);
+  const [topic, setTopic] = useState('');       // ✅ user input
+        
+  const [descriptiondata, setDescriptionData] = useState(''); // ✅ to hold the AI-generated image
+  const [loading, setLoading] = useState(false);  // ✅ to show a spinner/disable button
+  const [error, setError] = useState('');         // ✅ to show error messages
 
-  const handleApply = () => {
-    setAppliedText(text);
-  };
+  const handleGenerate = async () => {
+  if (!topic.trim()) return;
+  setLoading(true);
+  setError('');
+  try {
+    const response = await fetch("/.netlify/functions/generateDescription", {
+      method: "POST",
+      body: JSON.stringify({ topic }),
+    });
+    const data = await response.json();
+    setDescriptionData(data.script);
+  } catch (err) {
+    setError('Failed to generate script. Please try again.');
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   return (
     <DashboardCard
-      title="Thumbnail Editing"
-      description="Add text and effects to your thumbnails"
+      title="Description generator"
+      description="Generate SEO friendly Description for your videos"
     >
       <div className="space-y-4">
         <div className="space-y-2">
-          <Label className="text-sm font-medium">Thumbnail Preview</Label>
-          <div className="w-full h-32 bg-gradient-to-br from-secondary to-muted rounded-lg border border-border flex items-center justify-center relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-accent/5" />
-            <div className="text-center z-10">
-              <Image className="h-8 w-8 text-primary mx-auto mb-2" />
-              {appliedText ? (
-                <p className="text-lg font-bold text-foreground px-4 py-2 bg-background/80 rounded-lg border">
-                  {appliedText}
-                </p>
-              ) : (
-                <p className="text-sm text-muted-foreground">Your thumbnail will appear here</p>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="thumbnail-text" className="text-sm font-medium">Enter text</Label>
+          <Label htmlFor="topic" className="text-sm font-medium">Enter a video keyword</Label>
           <Input
-            id="thumbnail-text"
-            placeholder="Add text to your thumbnail"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
+            id="topic"
+            placeholder="e.g., Technology review"
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
             className="bg-background/50"
           />
         </div>
 
-        <div className="flex space-x-2">
-          <Button 
-            onClick={handleApply}
-            className="flex-1 gradient-primary text-primary-foreground hover:opacity-90"
-            disabled={!text.trim()}
-          >
-            <Type className="h-4 w-4 mr-2" />
-            Apply Text
-          </Button>
-          <Button variant="outline" size="icon" className="border-border">
-            <Palette className="h-4 w-4" />
-          </Button>
-        </div>
+        {descriptiondata && (
+          <div className="space-y-2">
+            <Label className="text-sm font-medium">Generated Description</Label>
+            <Textarea
+              value={descriptiondata}
+              readOnly
+              className="min-h-[120px] bg-background/50 resize-none"
+            />
+          </div>
+        )}
+
+
+      {/*
+      
+      imageData && (
+  <div className="space-y-2">
+    <Label className="text-sm font-medium">Thumbnail Preview</Label>
+    <div className="w-full rounded-lg border border-border">
+      <img
+        src={imageData}
+        alt={`Generated thumbnail for ${topic}`}
+        className="w-full h-auto rounded-lg"
+      />
+    </div>
+  </div>
+)*/}
+
+
+        {/*showPreview && (
+          <div className="space-y-2">
+            <Label className="text-sm font-medium">Thumbnail Preview</Label>
+            <div className="w-full h-32 bg-gradient-to-br from-primary/20 to-accent/20 rounded-lg border border-border flex items-center justify-center">
+              <div className="text-center">
+                <Image className="h-8 w-8 text-primary mx-auto mb-2" />
+                <p className="text-sm text-muted-foreground">Generated thumbnail for</p>
+                <p className="text-sm font-medium text-foreground">"{topic}"</p>
+              </div>
+            </div>
+          </div>
+        )*/}
+
+        <Button 
+          onClick={handleGenerate}
+          className="w-full gradient-primary text-primary-foreground hover:opacity-90"
+          disabled={!topic.trim()}
+        >
+          {loading ? 'Generating...' : <><Sparkles className="h-4 w-4 mr-2" /> Generate Description</>}
+        </Button>
       </div>
     </DashboardCard>
   );
