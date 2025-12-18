@@ -41,7 +41,7 @@ export const ThumbnailEditingCard = () => {
     >
       <div className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="topic" className="text-sm font-medium">Enter a video keyword</Label>
+          <Label htmlFor="topic" className="text-sm font-medium">Enter a video revature keyword</Label>
           <Input
             id="topic"
             placeholder="e.g., Technology review"
